@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+venv/
+.venv/
+env/
+
+# Datasets / artefactos de treino (não versionados)
+obj/
+obj.zip
+shuffled_images/
+*.conv.*
+
+# SO
+Thumbs.db
+.DS_Store
