@@ -1,41 +1,15 @@
 """Diagnóstico: mostra a confiança máxima de CADA classe (sem filtro de 0.5).
 Corre com a janela do jogo aberta e com pragas/ovos/pgrande visíveis no ecrã.
 Faz Ctrl+C para parar."""
-import numpy as np
-import win32gui, win32ui, win32con
-import cv2 as cv
 import time
+import numpy as np
+import cv2 as cv
 
-WINDOW_NAME  = "MKMT2 - De Volta ao Passado"
-CFG_FILE     = "./yolov4-tiny/yolov4-tiny-custom.cfg"
-WEIGHTS_FILE = "./yolov4-tiny-custom_last.weights"
-NAMES_FILE   = "./yolov4-tiny/obj.names"
+from config import WINDOW_NAME, CFG_FILE, WEIGHTS_FILE, NAMES_FILE
+from capture import WindowCapture
 
-hwnd = win32gui.FindWindow(None, WINDOW_NAME)
-if not hwnd:
-    raise SystemExit(f"Janela nao encontrada: {WINDOW_NAME}")
-
-rect = win32gui.GetWindowRect(hwnd)
-W = rect[2] - rect[0] - 16
-H = rect[3] - rect[1] - 38
-CX, CY = 8, 30
-
-
-def grab():
-    wDC   = win32gui.GetWindowDC(hwnd)
-    dcObj = win32ui.CreateDCFromHandle(wDC)
-    cDC   = dcObj.CreateCompatibleDC()
-    bmp   = win32ui.CreateBitmap()
-    bmp.CreateCompatibleBitmap(dcObj, W, H)
-    cDC.SelectObject(bmp)
-    cDC.BitBlt((0, 0), (W, H), dcObj, (CX, CY), win32con.SRCCOPY)
-    arr = np.frombuffer(bmp.GetBitmapBits(True), dtype='uint8').copy()
-    arr.shape = (H, W, 4)
-    dcObj.DeleteDC(); cDC.DeleteDC()
-    win32gui.ReleaseDC(hwnd, wDC)
-    win32gui.DeleteObject(bmp.GetHandle())
-    return np.ascontiguousarray(arr[..., :3])
-
+wincap = WindowCapture(WINDOW_NAME)
+wincap.start()
 
 with open(NAMES_FILE) as f:
     classes = [l.strip() for l in f if l.strip()]
@@ -48,7 +22,10 @@ ln = [net.getLayerNames()[i - 1] for i in net.getUnconnectedOutLayers()]
 print("A analisar... (Ctrl+C para parar)\n")
 try:
     while True:
-        img = grab()
+        img = wincap.get_frame()
+        if img is None:
+            time.sleep(0.1)
+            continue
         blob = cv.dnn.blobFromImage(img, 1/255.0, (416, 416), swapRB=True, crop=False)
         net.setInput(blob)
         outputs = np.vstack(net.forward(ln))
@@ -69,3 +46,4 @@ try:
         time.sleep(0.5)
 except KeyboardInterrupt:
     print("\nParado.")
+    wincap.stop()

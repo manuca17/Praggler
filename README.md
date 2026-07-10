@@ -63,7 +63,7 @@ pip install -r requirements.txt
 3. Corre o bot:
 
    ```bash
-   python detector.py
+   python main.py
    ```
 
 4. Abre-se uma janela **"YOLO Detector"** com a deteção em direto e o HUD.
@@ -80,7 +80,7 @@ As skills (`Alt+2,3,4,F1,F2`) correm automaticamente a cada 10 minutos.
 
 ## Configuração
 
-Os principais parâmetros estão no topo de `detector.py`:
+Todos os parâmetros afináveis estão reunidos em `config.py`:
 
 | Parâmetro              | Função                                                        |
 |------------------------|--------------------------------------------------------------|
@@ -95,7 +95,11 @@ Os principais parâmetros estão no topo de `detector.py`:
 ## Ficheiros
 
 ```
-detector.py                      Bot principal (captura + deteção + automação)
+main.py                          Ponto de entrada — loop principal que junta tudo
+config.py                        Configuração central (parâmetros afináveis)
+capture.py                       Captura da janela do jogo (WindowCapture)
+detection.py                     Deteção YOLOv4-tiny no OpenCV (YoloDetector)
+actions.py                       Input (rato/teclado), skills e escolha de alvo
 debug_detect.py                  Diagnóstico: mostra a confiança máxima por classe
 requirements.txt                 Dependências Python
 yolov4-tiny-custom_last.weights  Pesos treinados do modelo
